@@ -1,12 +1,14 @@
-type Props = {
-  text: string;
+type SynopsisProps = {
+  synopsis: string;
 };
 
-export default function Synopsis({ text }: Props) {
+function Synopsis({ synopsis }: SynopsisProps) {
   return (
-    <section id="intro" className="mt-12">
-      <h3 className="mb-3 text-xl font-bold text-white">줄거리</h3>
-      <p className="leading-relaxed text-slate-300">{text}</p>
+    <section>
+      <h3 className="text-xl font-bold text-white">줄거리</h3>
+      <p className="mt-3 leading-relaxed text-slate-300">{synopsis}</p>
     </section>
   );
 }
+
+export default Synopsis;

@@ -1,41 +1,52 @@
-import type { Review } from "../type";
+import type { Review } from "../types";
 import { getAverageRating } from "../utils/movie";
 
-type Props = {
+type ReviewListProps = {
   reviews: Review[];
+  newReviewIds: number[]; // 방금 등록한 리뷰 (노란 테두리로 표시)
 };
 
-// 평점 숫자 → ★★★★☆
-function stars(rating: number): string {
+// 4 → "★★★★☆"
+function toStars(rating: number): string {
   return "★".repeat(rating) + "☆".repeat(5 - rating);
 }
 
-export default function ReviewList({ reviews }: Props) {
+function ReviewList({ reviews, newReviewIds }: ReviewListProps) {
   return (
-    <section id="reviews" className="mt-12">
-      <h3 className="mb-3 text-xl font-bold text-white">
+    <section>
+      <h3 className="text-xl font-bold text-white">
         관객 리뷰{" "}
-        <span className="text-sm text-amber-400">
-          평균 {getAverageRating(reviews)}
-        </span>
+        {reviews.length > 0 && (
+          <span className="text-sm font-bold text-amber-400">
+            평균 {getAverageRating(reviews)}
+          </span>
+        )}
       </h3>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl bg-slate-800 p-4">
-          <p className="text-amber-400">{stars(reviews[0].rating)}</p>
-          <p className="my-2 text-slate-100">{reviews[0].comment}</p>
-          <p className="text-xs text-slate-500">{reviews[0].author}</p>
+
+      {reviews.length === 0 ? (
+        <p className="mt-3 text-slate-400">
+          아직 리뷰가 없습니다. 첫 리뷰를 남겨 보세요!
+        </p>
+      ) : (
+        <div className="mt-3 grid gap-3 md:grid-cols-3">
+          {reviews.map((review) => (
+            <div
+              key={review.id}
+              className={`rounded-xl bg-slate-800 p-4 ${
+                newReviewIds.includes(review.id)
+                  ? "border border-amber-400"
+                  : "border border-transparent"
+              }`}
+            >
+              <p className="text-amber-400">{toStars(review.rating)}</p>
+              <p className="mt-2 text-slate-100">{review.comment}</p>
+              <p className="mt-2 text-xs text-slate-500">{review.nickname}</p>
+            </div>
+          ))}
         </div>
-        <div className="rounded-xl bg-slate-800 p-4">
-          <p className="text-amber-400">{stars(reviews[1].rating)}</p>
-          <p className="my-2 text-slate-100">{reviews[1].comment}</p>
-          <p className="text-xs text-slate-500">{reviews[1].author}</p>
-        </div>
-        <div className="rounded-xl bg-slate-800 p-4">
-          <p className="text-amber-400">{stars(reviews[2].rating)}</p>
-          <p className="my-2 text-slate-100">{reviews[2].comment}</p>
-          <p className="text-xs text-slate-500">{reviews[2].author}</p>
-        </div>
-      </div>
+      )}
     </section>
   );
 }
+
+export default ReviewList;
